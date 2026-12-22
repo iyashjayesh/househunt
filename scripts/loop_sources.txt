@@ -1,0 +1,8 @@
+# one source per line; edited mid-run is fine
+nobroker,
+magicbricks,
+flatdhundo,
+flatx,
+findmyroom,
+housingbangalore,
+x

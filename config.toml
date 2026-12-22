@@ -1,0 +1,91 @@
+# Example settings. Copy this file to config.local.toml (git-ignored) and edit that:
+# it is used automatically when present.
+
+# Where you want to live near. Example: the centre of HSR Layout, Bengaluru.
+[office]
+name = "HSR Layout"
+lat = 12.9116
+lon = 77.6389
+
+[search]
+max_distance_km = 6.0   # leads farther than this are excluded
+max_age_days = 21       # ignore posts older than this
+min_rent = 15000        # monthly rent budget; listings outside it are excluded
+max_rent = 40000        # hard ceiling: nothing above this is shown as a lead
+exclude_leases = true   # lump-sum lease listings have no monthly rent
+# Sources covering all of Bangalore: posts naming no known nearby area are excluded.
+citywide_sources = ["housingbangalore"]
+
+# Areas searched on NoBroker (radius in km around each point).
+[[areas]]
+name = "HSR Layout"
+lat = 12.9116
+lon = 77.6389
+radius_km = 2.0
+
+[[areas]]
+name = "BTM Layout"
+lat = 12.9166
+lon = 77.6101
+radius_km = 1.5
+
+[[areas]]
+name = "Bommanahalli"
+lat = 12.9030
+lon = 77.6240
+radius_km = 1.5
+
+[[areas]]
+name = "Teachers Colony Koramangala"
+lat = 12.9290
+lon = 77.6280
+radius_km = 1.0
+
+[nobroker]
+enabled = true
+max_pages_per_area = 15  # 26 listings per page, newest first, already within the rent budget
+
+[magicbricks]
+enabled = true
+# Area part of https://www.magicbricks.com/flats-for-rent-in-<slug>-bangalore-pppfr
+# (Teachers Colony has no page of its own; it is inside Koramangala.)
+area_slugs = ["hsr-layout", "btm-layout", "bommanahalli", "koramangala"]
+max_pages_per_area = 4   # 30 listings per page
+
+[housingbangalore]
+enabled = true
+
+[flatdhundo]
+enabled = true
+areas = ["hsr-layout", "btm-layout", "koramangala", "bommanahalli", "bellandur", "jp-nagar"]
+max_pages_per_area = 8   # 50 cards per page, newest first
+
+[findmyroom]
+enabled = true
+areas = ["hsr-layout", "btm-layout", "koramangala", "bommanahalli", "madiwala", "bellandur", "jp-nagar"]
+
+[flatx]
+enabled = true
+# Locality slugs in FlatX listing URLs (regex), near HSR Sector 6.
+locality_regex = "hsr[a-z0-9-]*|btm[a-z0-9-]*|koramangala[a-z0-9-]*|bommanahalli|madiwala|teachers[a-z-]*|kudlu[a-z-]*|agara|jakkasandra|garvebhavi[a-z-]*|mangammanapalya|parangi[a-z-]*|bellandur|hosur-road"
+
+[facebook]
+enabled = true
+# Joined groups whose names match any of these (case-insensitive regex) are scanned.
+group_name_keywords = ["flat", "rent", "room", "house", "accommodation", "tenant", "hsr", "btm", "koramangala", "bommanahalli", "brokerage", "to.?let"]
+extra_group_ids = []      # group ids or slugs to scan even if not matched above
+max_posts_per_group = 80
+
+[x]
+enabled = true
+scrolls_per_query = 4
+queries = [
+  "HSR 1BHK rent", "HSR 2BHK rent", "HSR Layout flat rent",
+  "BTM 1BHK rent", "BTM 2BHK rent", "Bommanahalli flat rent",
+  "Teachers Colony flat rent", "HSR flat no brokerage", "HSR flat moving out",
+]
+
+[reddit]
+enabled = true   # needs REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET, see README
+subreddits = ["bangalore", "bengaluru", "BangaloreRentals"]
+queries = ["HSR flat", "HSR 2BHK", "HSR 1BHK", "BTM flat", "Bommanahalli flat", "flat rent no brokerage"]

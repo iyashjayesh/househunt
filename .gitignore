@@ -1,0 +1,10 @@
+.browser-profile/
+out/
+.venv/
+config.local.toml
+.claude/
+.ruff_cache/
+__pycache__/
+*.pyc
+.DS_Store
+.env

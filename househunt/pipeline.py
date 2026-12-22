@@ -228,26 +228,54 @@ def triage(leads: list[Lead], cfg: dict) -> dict[str, list[Lead]]:
     return buckets
 
 
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
+
+
+def _clean(v):
+    """Drop lone UTF-16 surrogates (half an emoji, from text a site cut short): they can't be written as UTF-8."""
+    if isinstance(v, str):
+        return _SURROGATE.sub("", v)
+    if isinstance(v, list):
+        return [_clean(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _clean(x) for k, x in v.items()}
+    return v
+
+
+def _scrub(p: RawPost) -> RawPost:
+    return RawPost(**{k: _clean(v) for k, v in asdict(p).items()})
+
+
 def _merge_store(fresh: list[RawPost], store: Path | None) -> list[RawPost]:
     """Keep every post ever collected (newest copy wins), so repeated runs add up."""
     if store is None:
         return fresh
     by_url: dict[str, RawPost] = {}
     if store.exists():
-        for d in json.loads(store.read_text()):
+        try:
+            saved = json.loads(store.read_text(encoding="utf-8"))
+        except ValueError as e:
+            bad = store.with_suffix(".corrupt.json")
+            store.replace(bad)
+            log("store", f"FAILED reading {store.name} ({e}); moved it to {bad.name}, starting a new store", error=True)
+            saved = []
+        for d in saved:
             by_url[d["url"]] = RawPost(**d)
     before = len(by_url)
     for p in fresh:
         by_url[p.url] = p
     store.parent.mkdir(exist_ok=True)
-    store.write_text(json.dumps([asdict(p) for p in by_url.values()], ensure_ascii=False))
+    # Write to a temp file and swap it in, so a crash mid-write never empties the store.
+    tmp = store.with_suffix(".tmp")
+    tmp.write_text(json.dumps([asdict(p) for p in by_url.values()], ensure_ascii=False), encoding="utf-8")
+    tmp.replace(store)
     log("store", f"{len(by_url) - before} new posts this run; {len(by_url)} kept across all runs")
     return list(by_url.values())
 
 
 def run(cfg: dict, minutes: float, only: set[str] | None, headless: bool,
         store: Path | None = None) -> tuple[dict[str, list[Lead]], list[str], int]:
-    raw = _merge_store(collect(cfg, minutes, only, headless), store)
+    raw = _merge_store([_scrub(p) for p in collect(cfg, minutes, only, headless)], store)
     o = cfg["office"]
     leads = [parse.interpret(p, o["lat"], o["lon"]) for p in raw]
     leads = dedupe(leads)

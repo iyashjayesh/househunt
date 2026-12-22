@@ -21,7 +21,7 @@ def main() -> None:
     sub.add_parser("login", help="open the scraper's Chrome to log in to Facebook and X")
     r = sub.add_parser("run", help="collect and rank leads")
     r.add_argument("--minutes", type=float, default=60, help="total time budget (default 60)")
-    r.add_argument("--only", help="comma-separated sources: nobroker,magicbricks,flatdhundo,flatx,findmyroom,housingbangalore,facebook,x,reddit")
+    r.add_argument("--only", help="comma-separated sources: nobroker,magicbricks,flatdhundo,flatx,findmyroom,housingbangalore,ghosla,flatsdaily,zrent,flashmates,ghar4rent,werentt,makemystay,easyhousehunt,facebook,x,reddit")
     r.add_argument("--headless", action="store_true", help="hide the browser window (Facebook is more likely to block this)")
     r.add_argument("--config", default=str(ROOT / ("config.local.toml" if (ROOT / "config.local.toml").exists() else "config.toml")),
                    help="settings file (default: config.local.toml if present, else config.toml)")

@@ -89,3 +89,38 @@ queries = [
 enabled = true   # needs REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET, see README
 subreddits = ["bangalore", "bengaluru", "BangaloreRentals"]
 queries = ["HSR flat", "HSR 2BHK", "HSR 1BHK", "BTM flat", "Bommanahalli flat", "flat rent no brokerage"]
+
+# ---- Sources added 2026-12-22. FlatsDaily and WeRentt reuse [flatx] locality_regex. ----
+
+[ghosla]
+enabled = true
+areas = ["hsr-layout", "btm-layout", "teachers-colony", "bommanahalli", "koramangala", "madiwala", "agara", "kudlu-gate", "bellandur"]
+pages = ["1-bhk-flats-for-rent-in-{area}-bangalore", "2-bhk-flats-for-rent-in-{area}-bangalore"]
+
+[flatsdaily]
+enabled = true
+max_listings = 250
+
+[zrent]
+enabled = true
+max_listings = 200
+
+[flashmates]
+enabled = true
+
+[ghar4rent]
+enabled = true
+# Only /areas/ pages are read: ghar4.rent's robots.txt disallows /listing/ for crawlers.
+areas = ["hsr-layout-bengaluru/1-bhk", "hsr-layout-bengaluru/2-bhk", "sector-6-hsr-layout-bengaluru",
+         "btm-layout-bengaluru", "bommanahalli-bengaluru", "koramangala-bengaluru",
+         "agara-hsr-layout-bengaluru", "parangipalya-bengaluru", "kudlu-bengaluru", "madiwala-bengaluru"]
+
+[werentt]
+enabled = true
+
+[makemystay]
+enabled = true
+areas = ["hsr-layout", "btm", "koramangala", "bommanahalli"]
+
+[easyhousehunt]
+enabled = true

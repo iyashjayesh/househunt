@@ -16,11 +16,11 @@ groups, or gets around a login wall or bot block.
 git clone <this repo> && cd house-hunt
 uv sync                                   # needs Python 3.13 and uv
 cp config.toml config.local.toml          # then edit your location and budget
-uv run househunt run --only nobroker,magicbricks,flatdhundo,flatx,findmyroom,housingbangalore
+uv run househunt run --only nobroker,magicbricks,flatdhundo,flatx,findmyroom,housingbangalore,ghosla,flatsdaily,zrent,flashmates,ghar4rent,werentt,makemystay,easyhousehunt
 open out/leads.html
 ```
 
-A run takes about 5 minutes. Run it again later and new flats are tagged `NEW since last run`.
+A run takes about 10 minutes. Run it again later and new flats are tagged `NEW since last run`.
 
 ## Configure
 
@@ -36,19 +36,59 @@ Edit `config.local.toml` (git-ignored, used automatically when present):
 
 ## Sources
 
+Grouped by how much you can trust "owner" on that site. Every source reads public pages only.
+
+**Owner-direct sites**: the poster listed the flat themselves.
+
 | Source | Access | Notes |
 |---|---|---|
 | NoBroker | Public search API | Owner-only site. Exact map pins. |
 | MagicBricks | Search pages | Owner listings only; agents are excluded. Deposit is the site's "booking amount". |
-| FlatDhundo | Public area endpoint | Reposts Facebook-group and Reddit posts. Phone and original post need a login on their site. |
 | FlatX | Sitemap + listing pages | Owner/tenant marketplace. No deposit or phone on public pages. |
 | FindMyRoom | "Entire house" pages | Only the newest 10 per area are public. |
-| HousingBangalore | Public RSS of the Telegram channel | City-wide; includes owner WhatsApp numbers. |
-| X | Logged-in browser (`househunt login`) | Optional. Free-text posts. |
-| Facebook groups | Logged-in browser | Optional and fragile. |
-| Reddit | Official API | Optional. Set `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET`. |
+| ZRent | Sitemap + listing pages | "Verified owner" badge. Phone needs their login. |
+| Ghosla | Area pages | First ~24 cards per area and BHK. No dates. Its "Tenant" tag is on nearly everything, so it's ignored. |
+| Flashmates | Bangalore page data | Owner/agent label. Few listings, many over budget. |
+| EasyHouseHunt | Sitemap + listing pages | Owner-direct, but very few listings. |
 
-**Not supported** because they block scripts: Housing.com, 99acres, OLX, Google search.
+**Relay sites**: they repost listings from groups and channels, so "owner" is second-hand and
+these leads land in **Unclear broker**.
+
+| Source | Access | Notes |
+|---|---|---|
+| FlatDhundo | Public area endpoint | Facebook-group and Reddit reposts. Phone and original post need their login. |
+| FlatsDaily | Sitemap + plain-text listing pages | Group reposts. Poster's words and contact need their login. |
+| Ghar4Rent | Area pages only | Its robots.txt disallows listing pages, so those are linked, never fetched. |
+| HousingBangalore | Public RSS of the Telegram channel | City-wide; includes owner WhatsApp numbers. |
+
+**Rental companies**: not owners. Always **Unclear broker**; check their fees.
+
+| Source | Access | Notes |
+|---|---|---|
+| WeRentt | Sitemap URLs only | No dates, so some flats may already be let. |
+| MakeMyStay | Area + property pages | Mostly PGs and managed flats. |
+
+**Social** (optional):
+
+| Source | Access | Notes |
+|---|---|---|
+| X | Logged-in browser (`househunt login`) | Free-text posts. |
+| Facebook groups | Logged-in browser | Fragile. |
+| Reddit | Official API | Set `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET`. |
+
+### Not included, and why
+
+| Site | Reason |
+|---|---|
+| Housing.com, 99acres, OLX, RentMeUp, Google search | Block scripts (bot checks). Not worked around. |
+| Instagram | Needs a login. |
+| bengaluru.rent | Listings only come from a private database endpoint. |
+| Gullynest | Charges a month's rent as a fee, i.e. brokerage. |
+| Nestaway, Helium, Housr | Company-managed flats, not owners. |
+| SquareYards | Mostly brokers. |
+| Flatler, Rentora | Rooms and flatmates, not whole flats. |
+| RentMyStay, Rent2Stay, serviced apartments | Short stays. |
+
 A survey of other Bengaluru platforms is in [`reports/`](reports/).
 
 For X or Facebook, run `uv run househunt login` once. It opens a separate Chrome profile in

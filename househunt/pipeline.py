@@ -17,7 +17,8 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 # Share of the time budget per source, in the order they run.
 _SHARES = {"nobroker": 0.08, "magicbricks": 0.07, "flatdhundo": 0.06, "flatx": 0.10, "findmyroom": 0.03,
-           "housingbangalore": 0.03, "reddit": 0.05, "facebook": 0.48, "x": 0.20}  # in call order
+           "housingbangalore": 0.03, "ghosla": 0.03, "flatsdaily": 0.10, "zrent": 0.06, "flashmates": 0.01,
+           "ghar4rent": 0.01, "werentt": 0.01, "makemystay": 0.03, "easyhousehunt": 0.01, "reddit": 0.05, "facebook": 0.48, "x": 0.20}  # in call order
 
 
 def collect(cfg: dict, minutes: float, only: set[str] | None, headless: bool) -> list[RawPost]:
@@ -60,6 +61,32 @@ def collect(cfg: dict, minutes: float, only: set[str] | None, headless: bool) ->
     if want("housingbangalore"):
         from .sources import housingbangalore
         posts += housingbangalore.fetch(age, deadline_for("housingbangalore"))
+    loc_re = cfg.get("flatx", {}).get("locality_regex", "hsr[a-z0-9-]*|btm[a-z0-9-]*")
+    if want("ghosla"):
+        from .sources import ghosla
+        c = cfg["ghosla"]
+        posts += ghosla.fetch(c["areas"], c["pages"], deadline_for("ghosla"))
+    if want("flatsdaily"):
+        from .sources import flatsdaily
+        posts += flatsdaily.fetch(loc_re, age, deadline_for("flatsdaily"), cfg.get("flatsdaily", {}).get("max_listings", 250))
+    if want("zrent"):
+        from .sources import zrent
+        posts += zrent.fetch(age, deadline_for("zrent"), cfg.get("zrent", {}).get("max_listings", 200))
+    if want("flashmates"):
+        from .sources import small_sites
+        posts += small_sites.fetch_flashmates(deadline_for("flashmates"))
+    if want("ghar4rent"):
+        from .sources import small_sites
+        posts += small_sites.fetch_ghar4rent(cfg["ghar4rent"]["areas"], deadline_for("ghar4rent"))
+    if want("werentt"):
+        from .sources import small_sites
+        posts += small_sites.fetch_werentt(loc_re, deadline_for("werentt"))
+    if want("makemystay"):
+        from .sources import small_sites
+        posts += small_sites.fetch_makemystay(cfg["makemystay"]["areas"], deadline_for("makemystay"))
+    if want("easyhousehunt"):
+        from .sources import small_sites
+        posts += small_sites.fetch_easyhousehunt(deadline_for("easyhousehunt"))
     if want("reddit"):
         from .sources import reddit
         c = cfg["reddit"]
